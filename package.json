@@ -1,9 +1,10 @@
 {
-  "name": "demo-3",
+  "name": "3-sisters-fashion",
   "version": "0.1.0",
   "private": true,
-  "description": "Local private design study - do not publish/deploy",
+  "description": "3 Sisters Fashion Demo",
   "dependencies": {
+    "lucide-react": "^1.94.0",
     "next": "^16.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
@@ -15,11 +16,9 @@
     "typescript": "^5.7.0"
   },
   "scripts": {
-    "assets": "node scripts/download-assets.mjs",
-    "build": "next build --webpack",
-    "content": "node scripts/build-content.mjs",
     "dev": "next dev -p 3240",
-    "mirror": "node scripts/mirror.mjs",
-    "start": "next start -p 3240"
+    "build": "next build --webpack",
+    "start": "next start -p 3240",
+    "test": "node scripts/storefront.test.mjs"
   }
 }
