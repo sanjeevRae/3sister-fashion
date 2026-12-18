@@ -1,0 +1,30 @@
+<div class="product product--teaser" data-product-id="{{id}}">
+<div class="product__header">
+<span class="product__sticker">{{badge}}</span>
+<button class="product__actions-open" data-product-url="{{href}}" data-trigger="options" aria-label="Choose size">
+<span class="icon-plus"></span>
+</button><a class="product__image" href="{{href}}" title="{{name}}"><div class="swiper-card-product" id="swiper-card-product-{{id}}" data-id="{{id}}" data-has-slider="true" data-initialized="false">
+<div class="swiper-wrapper">{{images}}</div><div class="swiper-card-product--buttons">
+<button class="swiper-card-product--button swiper-card-product--button-prev" tabindex="-1" aria-label="Previous">
+<svg width="9" height="16" viewBox="0 0 9 16" fill="none"><path d="M8.07 0.93L1 8l7.07 7.07" stroke="#FBF7F3" stroke-linejoin="round"></path></svg>
+</button>
+<button class="swiper-card-product--button swiper-card-product--button-next" tabindex="-1" aria-label="Next">
+<svg width="9" height="16" viewBox="0 0 9 16" fill="none"><path d="M0.93 15.07L8 8 0.93 0.93" stroke="#FBF7F3" stroke-linejoin="round"></path></svg>
+</button>
+</div></div>
+</a><div class="product__actions">
+<div class="product__actions-inner"><a href="{{href}}#sizeguide" class="product__actions-sizeguide">Size guide</a><div class="product__actions-add"><button type="button" class="product__actions-close js-actions-close"></button>
+<div class="product__actions-sizes"><div class="product__actions-sizes-label">Size</div>{{sizes}}</div></div>
+</div>
+</div><div class="product__message">
+<span>Added to bag</span>
+</div>
+</div>
+<div class="product__content">
+<div class="product__content-title">
+<a class="product__title product--teaser__title" href="{{href}}" title="{{name}}">
+<span class="product__title-text">{{name}}</span></a>
+<a class="product__price" href="{{href}}" title="{{name}}"><span class="product__price-value">{{price}}</span></a>
+</div>
+<a href="{{href}}" class="wishlist-bookmark" aria-label="Save {{name}}" data-save="{{slug}}">{{bookmark}}</a>
+</div></div>

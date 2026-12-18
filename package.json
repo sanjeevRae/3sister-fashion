@@ -4,7 +4,6 @@
   "private": true,
   "description": "3 Sisters Fashion Demo",
   "dependencies": {
-    "lucide-react": "^1.94.0",
     "next": "^16.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
@@ -20,5 +19,6 @@
     "build": "next build --webpack",
     "start": "next start -p 3240",
     "test": "node scripts/storefront.test.mjs"
-  }
+  },
+  "type": "module"
 }
