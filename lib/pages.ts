@@ -34,11 +34,11 @@ function readPage(file: string): string {
 }
 export function getPageHtml(pathname: string, search: string): { html: string; status: number } {
   const idx = loadIndex();
-  const params = new URLSearchParams(search);
+  const params = new URLSearchParams(pathname === "/search" ? "" : search);
   const candidates: string[] = [];
   if (params.has("page")) candidates.push(`${pathname}?page=${params.get("page")}`);
   if (params.has("view")) candidates.push(`${pathname}?view=${params.get("view")}`);
-  if (pathname === "/search" && params.get("q")) candidates.push(`/search?q=${params.get("q")}`);
+
   candidates.push(pathname, pathname.replace(/\/$/, ""), pathname + "/");
   for (const key of candidates) {
     const file = idx[key];

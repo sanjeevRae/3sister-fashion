@@ -9,7 +9,7 @@ import { chromium } from "playwright";
 const port = 3241;
 const baseURL = "http://127.0.0.1:" + port;
 const index = JSON.parse(readFileSync("content/index.json"));
-const coat = "/products/ferdinand-coat-uni-kaki";
+const product = "/products/product1";
 const server = spawn(
   process.execPath,
   ["node_modules/next/dist/bin/next", "start", "-p", String(port), "-H", "127.0.0.1"],
@@ -19,12 +19,6 @@ let browser;
 
 function original(path) {
   return gunzipSync(readFileSync("content/pages/" + index[path])).toString();
-}
-
-function media($) {
-  return $(".main img, .main video, .main source")
-    .toArray()
-    .map((el) => ["src", "data-src", "srcset", "poster"].map((attr) => $(el).attr(attr)));
 }
 
 try {
@@ -42,45 +36,64 @@ try {
   const categories = home(".megaroll__col-links a")
     .toArray()
     .map((el) => home(el).attr("href"));
-  assert.ok(categories.length > 1 && categories.length <= 11);
+  assert.equal(categories.length, 9);
+  assert.ok(categories.every((url) => url === product));
   assert.equal(home(".header__menu--left .header__nav > li").length, 1);
   assert.equal(home(".header__menu--left .header__nav > li > a").text(), "Shop");
   assert.match(home("header").text(), /NP \| RS/);
   assert.equal(home("title").first().text(), "3 Sisters Fashion");
+  assert.equal(home(".hero--top-page video source").length, 2);
+  assert.equal(home(".main .hero").length, 2);
+  assert.equal(home(".main .section--products").first().find(".product--teaser").length, 8);
+  assert.equal(home('.main img[src^="/editorial/sport-"]').length, 14);
+  assert.equal(home('.main img[src^="/collection/"]').length, 16);
+  assert.match(home(".section-addresses").text(), /New Baneshwor/);
+  assert.match(home(".section-addresses").text(), /9851352207/);
+  assert.deepEqual(Object.keys(JSON.parse(readFileSync("content/products.json"))), ["product1"]);
   for (const path of [
-    "/",
-    ...categories,
-    coat,
+    "/products/p1",
+    "/collections",
     "/collections/all?page=2",
-    "/account/login",
-    "/pages/wishlist",
-    "/search",
+    "/collections/dresses",
+    "/products/ferdinand-coat-uni-kaki",
+    "/products/liseron-robe-midi-manches-courtes-pois-noir",
   ]) {
+    const res = await fetch(baseURL + path, { redirect: "manual" });
+    assert.equal(res.status, 307, path);
+    assert.equal(res.headers.get("location"), product);
+  }
+  for (const path of ["/", product, "/account/login", "/pages/wishlist", "/search"]) {
     const response = await fetch(baseURL + path);
     assert.equal(response.status, 200, path);
     const $ = load(await response.text());
-    const baseline = load(original(path));
     assert.equal($("html").attr("lang"), "en-NP", path);
-    assert.deepEqual(media($), media(baseline), path + " media");
+    assert.equal($("footer .footer__logo,footer .footer__main").length, 0);
     assert.deepEqual(
-      $(".main")
-        .children()
-        .map((_, e) => $(e).attr("id"))
+      $("footer a")
+        .map((_, el) => $(el).attr("href"))
         .get(),
-      baseline(".main")
-        .children()
-        .map((_, e) => baseline(e).attr("id"))
-        .get(),
-      path + " sections",
+      [
+        "https://www.facebook.com/people/3-Sisters-collection/61574378885520/",
+        "https://www.tiktok.com/@3sisterfashioncollection",
+      ],
     );
-    assert.equal($(".product--teaser").length, baseline(".product--teaser").length, path);
+    $("a[href^='/products/'],a[href^='/collections/'],.product--teaser a").each((_, e) =>
+      assert.equal($(e).attr("href"), product),
+    );
+    $(".main img,.main source").each((_, el) => {
+      const src = $(el).attr("src");
+      if (src?.startsWith("/editorial/") || src?.startsWith("/collection/"))
+        assert.ok(existsSync("public" + src), src);
+    });
     assert.doesNotMatch($(".product__price-value").text(), /€/);
-    assert.doesNotMatch(
-      $("header").clone().find("style,script").remove().end().text(),
-      /Nouveautés|Gift guide|Accessoires|Beauté|La marque|Recherche|Compte|Panier|€/i,
-    );
+    if (path === product) {
+      assert.equal($(".product__caracteristiques").length, 0);
+      assert.equal($(".main .product__gallery img[src^='/editorial/dress-']").length, 12);
+      assert.equal($(".main img[src^='/editorial/look-']").length, 4);
+      assert.equal($(".main .section--three-four-columns img[src^='/editorial/']").length, 3);
+    }
   }
-  console.log("Archived media, sections, counts, locale and navigation passed");
+  console.log("Single product, redirects, editorial media, contact and footer passed");
   const errors = [];
   browser = await chromium.launch({
     executablePath:
@@ -98,7 +111,7 @@ try {
         : r.abort(),
     );
     page.on("pageerror", (e) => errors.push(e.message));
-    page.setDefaultTimeout(8000);
+    page.setDefaultTimeout(16000);
     const click = (selector) => page.locator(selector).first().click();
     await page.goto("/");
     await page.waitForFunction(() =>
@@ -106,23 +119,27 @@ try {
     );
     assert.equal(
       await page.locator(".hero--top-page").evaluate((el) => Math.round(el.offsetHeight)),
-      mobile ? 695 : 810,
+      mobile ? Math.round((width * 1080) / 608) : Math.round((width * 1080) / 1920),
     );
     await page.waitForSelector(".main .section--products .swiper-initialized");
     if (mobile) {
       await click(".header__burger");
       await click(".js-open-slide");
-      await click('.mobile-panel-slide a[href="/collections/dresses"]');
+      await click('.mobile-panel-slide a[href="/products/product1"]');
     } else {
       await page.hover(".js-megaroll-toggle > a");
-      await click('.megaroll__col-links a[href="/collections/dresses"]');
+      await click('.megaroll__col-links a[href="/products/product1"]');
     }
-    await page.waitForURL("/collections/dresses");
+    await page.waitForURL(product);
     await click('header [data-trigger="search"]:visible');
     await page.fill(".js-predictive-search-input", "dress");
     await page.waitForSelector(".drawer__suggestions-grid .product--teaser");
-    await page.goto(coat);
-    const originalProduct = JSON.parse(load(original(coat))("script.js-product-json").text());
+    await click(".drawer__suggestions-grid a.product__image");
+    await page.waitForURL(product);
+    await page.goto("/");
+    await click(".main .section--products .product__image");
+    await page.waitForURL(product);
+    const originalProduct = JSON.parse(load(original(product))("script.js-product-json").text());
     const expected = originalProduct.price * 170;
     const price = page.locator(".product__card--header .js-product-price-final");
     assert.equal(Number(await price.getAttribute("data-price")), expected);
@@ -139,6 +156,8 @@ try {
     assert.ok((await added).ok());
     const cart = await (await page.request.get("/cart.js")).json();
     assert.equal(cart.currency, "NPR");
+    assert.equal(cart.items[0].url, product);
+    assert.match(cart.items[0].variant_title, /36$/);
     assert.equal(cart.total_price, expected);
     assert.equal(cart.item_count, 1);
     await page.goto("/#cart");

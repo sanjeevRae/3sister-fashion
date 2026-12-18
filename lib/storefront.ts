@@ -1,3 +1,4 @@
+import { applyCollection, productPath } from "./collection";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { load, type CheerioAPI } from "cheerio/slim";
@@ -77,10 +78,42 @@ function navigation($: CheerioAPI) {
   $(".markets-select--header").replaceWith(
     '<span style="white-space:nowrap" title="Nepal · English · Nepalese rupees">NP | RS</span>',
   );
-  $(".header__logo,.offcanvas__header-logo,.footer__logo,.drawer__title--logos > div")
-    .html(logo)
-    .attr("title", brand);
+  $(".header__logo,.offcanvas__header-logo,.drawer__title--logos > div").html(logo).attr("title", brand);
   $(".wishlist-header-link a").attr("href", "/pages/wishlist");
+}
+
+function contact($: CheerioAPI) {
+  $("footer .footer__main, footer .footer__logo, #shopify-section-cv-reinsurance-footer").remove();
+  $(".footer__socials").removeClass("footer__socials--desktop").css("gap", "1.25rem").html(`
+    <a href="https://www.facebook.com/people/3-Sisters-collection/61574378885520/" aria-label="Facebook" title="Facebook" target="_blank" rel="noopener noreferrer"><span class="icon-facebook"></span></a>
+    <a href="https://www.tiktok.com/@3sisterfashioncollection" aria-label="TikTok" title="TikTok" target="_blank" rel="noopener noreferrer"><span class="icon-tiktok"></span></a>`);
+  $(
+    ".main #shopify-section-template--17458263294272__blocks_gcRFiA, .main #shopify-section-template--17458263294272__17870411146b73ecbc",
+  ).remove();
+  const stores = $(".main .section-addresses");
+  stores.find(".section-addresses__title").text("Our store");
+  stores
+    .find(".section-addresses__addresses")
+    .html(
+      `
+    <div class="section-addresses__address">
+      <div class="section-addresses__address-title">New Baneshwor, Kathmandu</div>
+      <div class="section-addresses__address-content">Opposite the BICC water tank</div>
+    </div>
+    <div class="section-addresses__address">
+      <div class="section-addresses__address-title">WhatsApp &amp; Viber</div>
+      <div class="section-addresses__address-content">+977 9851352207</div>
+    </div>`,
+    )
+    .css("max-width", "40rem");
+  stores
+    .find(".section-addresses__cta")
+    .attr({
+      href: "https://wa.me/9779851352207",
+      target: "_blank",
+      rel: "noopener noreferrer",
+    })
+    .text("Message us on WhatsApp");
 }
 
 function themeSettings(script: string) {
@@ -119,15 +152,7 @@ export function storefront(html: string): string {
   if ($("html").length) {
     $("html").attr("lang", "en-NP");
     navigation($);
-    $(".reinsurance-footer__title p").each((_, p) => {
-      const labels: Record<string, string> = {
-        Livraisonofferte: "Free<br>delivery",
-        Paiementssécurisés: "Secure<br>payments",
-        Retoursprolongés: "Extended<br>returns",
-      };
-      const label = labels[$(p).text().replace(/\s+/g, "")];
-      if (label) $(p).html(label);
-    });
+    contact($);
     const title = $("head title").first();
     const pageTitle = title
       .text()
@@ -154,6 +179,10 @@ export function storefront(html: string): string {
     if (script.includes("window.theme =")) $(el).text(themeSettings(script));
     if ($(el).hasClass("js-product-json")) {
       const p = JSON.parse(script);
+      p.handle = "product1";
+      p.url = productPath;
+      p.images = Array.from({ length: 6 }, (_, i) => "/editorial/dress-" + (i + 1) + ".webp");
+      p.featured_image = p.images[0];
       $(el).text(JSON.stringify(localizeProduct(p)).replaceAll("<", "\\u003c"));
     }
   });
@@ -171,5 +200,6 @@ export function storefront(html: string): string {
       if (child.type === "text" && /[a-zA-ZÀ-ÿ€]/.test(child.data)) child.data = english(child.data);
     }
   });
+  applyCollection($);
   return $.html();
 }
