@@ -4,6 +4,7 @@
   "private": true,
   "description": "3 Sisters Fashion Demo",
   "dependencies": {
+    "cheerio": "^1.2.0",
     "next": "^16.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
@@ -18,7 +19,10 @@
     "dev": "next dev -p 3240",
     "build": "next build --webpack",
     "start": "next start -p 3240",
-    "test": "node scripts/storefront.test.mjs"
+    "test": "node scripts/storefront.test.mjs",
+    "assets": "node scripts/download-assets.mjs",
+    "content": "node scripts/build-content.mjs",
+    "mirror": "node scripts/mirror.mjs"
   },
   "type": "module"
 }
