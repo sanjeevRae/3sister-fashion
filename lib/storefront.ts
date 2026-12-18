@@ -78,7 +78,9 @@ function navigation($: CheerioAPI) {
   $(".markets-select--header").replaceWith(
     '<span style="white-space:nowrap" title="Nepal · English · Nepalese rupees">NP | RS</span>',
   );
-  $(".header__logo,.offcanvas__header-logo,.drawer__title--logos > div").html(logo).attr("title", brand);
+  // The archived search and bag drawers have a second slot for a sister label.
+  $(".drawer__title--logos .drawer__logo-lfer").remove();
+  $(".header__logo,.offcanvas__header-logo,.drawer__logo-rouje").html(logo).attr("title", brand);
   $(".wishlist-header-link a").attr("href", "/pages/wishlist");
 }
 

@@ -67,6 +67,12 @@ try {
     assert.equal(response.status, 200, path);
     const $ = load(await response.text());
     assert.equal($("html").attr("lang"), "en-NP", path);
+    for (const drawer of [".drawer--search", ".drawer--cart"]) {
+      if (path === "/search" && drawer === ".drawer--search") continue;
+      const logos = $(drawer).find(".drawer__title--logos > div > svg");
+      assert.equal(logos.length, 1, path + " " + drawer);
+      assert.equal(logos.attr("aria-label"), "3 Sisters Fashion");
+    }
     assert.equal($("footer .footer__logo,footer .footer__main").length, 0);
     assert.deepEqual(
       $("footer a")
