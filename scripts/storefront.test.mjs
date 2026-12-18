@@ -40,7 +40,6 @@ try {
   assert.ok(categories.every((url) => url === product));
   assert.equal(home(".header__menu--left .header__nav > li").length, 1);
   assert.equal(home(".header__menu--left .header__nav > li > a").text(), "Shop");
-  assert.match(home("header").text(), /NP \| RS/);
   assert.equal(home("title").first().text(), "3 Sisters Fashion");
   assert.equal(home(".hero--top-page video source").length, 2);
   assert.equal(home(".main .hero").length, 2);
@@ -67,6 +66,8 @@ try {
     assert.equal(response.status, 200, path);
     const $ = load(await response.text());
     assert.equal($("html").attr("lang"), "en-NP", path);
+    assert.equal($(".header__markets, .markets-select--header").length, 0);
+    assert.doesNotMatch($("header, .offcanvas").text(), /NP\s*\|\s*RS/i);
     for (const drawer of [".drawer--search", ".drawer--cart"]) {
       if (path === "/search" && drawer === ".drawer--search") continue;
       const logos = $(drawer).find(".drawer__title--logos > div > svg");

@@ -74,10 +74,7 @@ function navigation($: CheerioAPI) {
   $(".drawer--search .drawer__suggestions-links").html(
     links.map((link) => '<div class="drawer__suggestions-link">' + link + "</div>").join(""),
   );
-  $(".desktop-localization-wrapper").remove();
-  $(".markets-select--header").replaceWith(
-    '<span style="white-space:nowrap" title="Nepal · English · Nepalese rupees">NP | RS</span>',
-  );
+  $(".header__markets, .markets-select--header, .desktop-localization-wrapper").remove();
   // The archived search and bag drawers have a second slot for a sister label.
   $(".drawer__title--logos .drawer__logo-lfer").remove();
   $(".header__logo,.offcanvas__header-logo,.drawer__logo-rouje").html(logo).attr("title", brand);
