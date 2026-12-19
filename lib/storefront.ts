@@ -28,6 +28,7 @@ const items = links.map((link) => "<li>" + link + "</li>").join("");
 function navigation($: CheerioAPI) {
   const desktop = $(".header__menu--left .header__nav");
   desktop.children("li").not('[data-trigger="fashion"]').remove();
+  desktop.prepend('<li><a href="/" title="Home">Home</a></li>');
   desktop.find('li[data-trigger="fashion"] > a').attr({ href: "/collections/all", title: "Shop" }).text("Shop");
   const columns = desktop.find(".megaroll__masonry-cols");
   const groups = [
@@ -72,6 +73,9 @@ function navigation($: CheerioAPI) {
     if (!$(nav).find('[data-target^="panel-fashion-"]').length) $(nav).remove();
   });
   mobile.find(".offcanvas__nav-title,.mobile-panel-slide__nav-title").text("Shop");
+  mobile.prepend(
+    '<nav class="offcanvas__nav"><a class="offcanvas__nav-title" href="/" title="Home" style="display:block;text-decoration:none;color:inherit">Home</a></nav>',
+  );
   mobile.find(".offcanvas__subnav").slice(1).remove();
   mobile.find(".offcanvas__subnav-title span").text("Categories");
   mobile.find(".offcanvas__subnav-content").html(items);

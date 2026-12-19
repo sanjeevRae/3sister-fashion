@@ -38,8 +38,9 @@ try {
     .map((el) => home(el).attr("href"));
   assert.equal(categories.length, 9);
   assert.ok(categories.every((url) => url === product));
-  assert.equal(home(".header__menu--left .header__nav > li").length, 1);
-  assert.equal(home(".header__menu--left .header__nav > li > a").text(), "Shop");
+  assert.equal(home(".header__menu--left .header__nav > li").length, 2);
+  assert.deepEqual(home(".header__menu--left .header__nav > li > a").map((_,el)=>home(el).text()).get(), ["Home","Shop"]);
+  assert.equal(home(".header__menu--left .header__nav > li > a").first().attr("href"), "/");
   assert.equal(home("title").first().text(), "3 Sisters Fashion");
   assert.equal(home(".hero--top-page video source").length, 2);
   assert.equal(home(".main .hero").length, 2);
