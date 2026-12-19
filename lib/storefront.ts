@@ -54,15 +54,15 @@ function navigation($: CheerioAPI) {
     );
   });
   desktop.find(".megaroll__col--push").attr("href", "/collections/all");
-  // Menu image: pedro furtado on Pexels (free licence)
-  // https://www.pexels.com/photo/elegant-fashion-portrait-of-two-women-in-dresses-31094918/
+  // Menu image: Trần Long on Pexels (free licence)
+  // https://www.pexels.com/photo/cheerful-asian-women-in-elegant-maxi-dresses-standing-in-doorway-7164959/
   desktop
     .find(".megaroll__col--push img")
     .removeAttr("srcset data-srcset")
     .attr({
       src: "/editorial/menu-shop.webp",
       "data-src": "/editorial/menu-shop.webp",
-      alt: "Two women in elegant dresses",
+      alt: "Two Asian women in elegant pink maxi dresses",
       width: "500",
       height: "750",
     });
