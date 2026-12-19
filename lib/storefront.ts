@@ -54,6 +54,18 @@ function navigation($: CheerioAPI) {
     );
   });
   desktop.find(".megaroll__col--push").attr("href", "/collections/all");
+  // Menu image: pedro furtado on Pexels (free licence)
+  // https://www.pexels.com/photo/elegant-fashion-portrait-of-two-women-in-dresses-31094918/
+  desktop
+    .find(".megaroll__col--push img")
+    .removeAttr("srcset data-srcset")
+    .attr({
+      src: "/editorial/menu-shop.webp",
+      "data-src": "/editorial/menu-shop.webp",
+      alt: "Two women in elegant dresses",
+      width: "500",
+      height: "750",
+    });
 
   const mobile = $(".offcanvas__navs");
   mobile.children("nav").each((_, nav) => {
